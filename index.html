@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Waris!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Hide scrollbars caused by animations */
+        }
+        
+        .font-lobster {
+            font-family: 'Lobster', cursive;
+        }
+
+        /* Text glow and color change animation */
+        @keyframes text-glow {
+            0%, 100% {
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff00de, 0 0 40px #ff00de, 0 0 50px #ff00de, 0 0 60px #ff00de, 0 0 70px #ff00de;
+                color: #ffc4f8;
+            }
+            50% {
+                text-shadow: 0 0 20px #fff, 0 0 30px #fff, 0 0 40px #00ffff, 0 0 50px #00ffff, 0 0 60px #00ffff, 0 0 70px #00ffff, 0 0 80px #00ffff;
+                color: #c4faff;
+            }
+        }
+
+        .animated-text {
+            animation: text-glow 4s ease-in-out infinite;
+        }
+
+        /* Balloon styles and animation */
+        .balloon {
+            position: absolute;
+            width: 70px;
+            height: 90px;
+            background-color: rgba(255, 99, 71, 0.8);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            bottom: -150px; /* Start below the screen */
+            animation: float-up 10s linear infinite;
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            width: 4px;
+            height: 80px;
+            background-color: #fff;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -80px;
+        }
+        
+        @keyframes float-up {
+            0% {
+                bottom: -150px;
+                transform: translateX(0);
+            }
+            100% {
+                bottom: 110vh; /* End above the screen */
+                transform: translateX(50px) rotate(10deg);
+            }
+        }
+
+        /* Canvas for confetti */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Place confetti behind everything */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
+    
+    <!-- Canvas for confetti effect -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Content -->
+    <div class="text-center p-4 z-10 relative">
+        <h1 class="font-lobster text-6xl md:text-8xl lg:text-9xl animated-text">
+            Happy Birthday Waris!
+        </h1>
+        <p class="mt-4 text-lg md:text-2xl text-gray-300">Wishing you a fantastic day filled with joy and laughter!</p>
+        <div class="mt-8 flex justify-center gap-4">
+            <button id="confetti-btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95">
+                🎉 More Confetti!
+            </button>
+            <button id="balloons-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95">
+                🎈 Release Balloons!
+            </button>
+        </div>
+    </div>
+
+    <!-- Animated Balloons -->
+    <div id="balloon-container"></div>
+    
+    <script>
+        // --- Confetti Animation ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let confettiParticles = [];
+        const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+
+        function launchConfetti(count = 200) {
+            const particleCount = count;
+            for (let i = 0; i < particleCount; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height, // Start above screen
+                    radius: Math.random() * 5 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 3 + 1,
+                    angle: Math.random() * Math.PI * 2,
+                    opacity: 1,
+                    spin: Math.random() < 0.5 ? -1 : 1,
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiParticles.forEach((p, index) => {
+                ctx.save();
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.opacity;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillRect(-p.radius, -p.radius / 2, p.radius * 2, p.radius);
+                ctx.restore();
+
+                p.y += p.speed;
+                p.angle += p.spin * 0.05;
+                p.opacity -= 0.005;
+
+                // Reset particle when it goes off screen
+                if (p.y > canvas.height + 20 || p.opacity <= 0) {
+                    confettiParticles.splice(index, 1);
+                }
+            });
+
+            // Removed the automatic confetti replenishment from here.
+        }
+
+        function animateConfetti() {
+            drawConfetti();
+            requestAnimationFrame(animateConfetti);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // --- Balloon Animation ---
+        const balloonContainer = document.getElementById('balloon-container');
+        const balloonColors = ['rgba(255, 99, 71, 0.8)', 'rgba(63, 81, 181, 0.8)', 'rgba(76, 175, 80, 0.8)', 'rgba(255, 193, 7, 0.8)', 'rgba(156, 39, 176, 0.8)'];
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon';
+            
+            const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+            const size = Math.random() * 30 + 50; // width between 50px and 80px
+            const left = Math.random() * 90; // left position between 0% and 90%
+            const duration = Math.random() * 8 + 8; // animation duration between 8s and 16s
+            const delay = Math.random() * 5; // animation delay up to 5s
+
+            balloon.style.backgroundColor = color;
+            balloon.style.width = `${size}px`;
+            balloon.style.height = `${size * 1.3}px`;
+            balloon.style.left = `${left}%`;
+            balloon.style.animationDuration = `${duration}s`;
+            balloon.style.animationDelay = `${delay}s`;
+
+            balloonContainer.appendChild(balloon);
+
+            // Remove balloon from DOM after animation ends to prevent clutter
+            setTimeout(() => {
+                balloon.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        // Removed the periodic balloon generation.
+        
+        // --- Button Event Listeners ---
+        const confettiBtn = document.getElementById('confetti-btn');
+        const balloonsBtn = document.getElementById('balloons-btn');
+
+        confettiBtn.addEventListener('click', () => {
+            launchConfetti(150);
+        });
+
+        balloonsBtn.addEventListener('click', () => {
+            for(let i=0; i<5; i++){
+                createBalloon();
+            }
+        });
+
+
+        // Start animations on page load
+        launchConfetti(200);
+        animateConfetti();
+        // Create initial batch of balloons
+        for(let i=0; i<5; i++){
+            createBalloon();
+        }
+
+    </script>
+</body>
+</html>
+
